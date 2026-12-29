@@ -48,3 +48,25 @@ export interface CollectionItem {
   createdAt: string;
 }
 
+
+// ── BDBT (Brain dump · Big 3 · Time boxing) — 매일 아침 5분 ─────
+export interface BdbtDumpItem {
+  id: string;
+  text: string;
+  category: string;    // '' = 기타
+  big3: boolean;
+  done?: boolean;
+}
+
+export interface BdbtBox {
+  id: string;
+  start: string;       // HH:mm, 5분 단위
+  minutes: number;     // 5의 배수
+  text: string;
+}
+
+export interface BdbtDay {
+  date: string;        // YYYY-MM-DD (문서 id)
+  dump: BdbtDumpItem[];
+  boxes: BdbtBox[];
+}

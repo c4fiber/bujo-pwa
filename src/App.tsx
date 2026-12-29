@@ -4,6 +4,7 @@ import { AppShell } from './components/layout/AppShell'
 import { DailyLogView } from './components/logs/daily/DailyLogView'
 import { FutureLogView } from './components/logs/future/FutureLogView'
 import { CollectionsView } from './components/logs/collections/CollectionsView'
+import { BdbtView } from './components/logs/bdbt/BdbtView'
 import { SettingsView } from './components/settings/SettingsView'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<AppShell />}>
           <Route index element={<Navigate to="/daily" replace />} />
+          <Route path="bdbt" element={<BdbtView />} />
           <Route path="daily" element={<DailyLogView />} />
           <Route path="future" element={<FutureLogView />} />
           <Route path="collections" element={<CollectionsView />} />

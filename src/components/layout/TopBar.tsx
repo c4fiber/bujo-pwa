@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom'
 import { useUIStore } from '../../store/uiStore'
 
 const VIEW_LABELS: Record<string, string> = {
+  '/bdbt': 'BDBT',
   '/daily': 'Daily Log',
   '/future': 'Future Log',
   '/collections': 'Collections',

@@ -23,7 +23,7 @@ interface AuthStore {
   signOut: () => Promise<void>
 }
 
-const COLLECTIONS = ['dailyLogs', 'futureLogs', 'collections', 'collectionItems'] as const
+const COLLECTIONS = ['dailyLogs', 'futureLogs', 'collections', 'collectionItems', 'bdbt'] as const
 
 type JournalSnapshot = Record<string, { id: string; data: any }[]>
 
