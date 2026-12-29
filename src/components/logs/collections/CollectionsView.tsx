@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { format } from 'date-fns'
 import { useCollections, useCollectionItems, normalizeStatus, nextCollectionStatus } from '../../../hooks/useCollections'
-import { DelayDialog } from '../../entry/DelayDialog'
 import { EntryActionButton } from '../../entry/EntryActionButton'
 import type { Collection, CollectionItem, CollectionItemStatus } from '../../../types/journal'
 
@@ -75,7 +74,7 @@ function CollectionSection({
   onRename: (name: string) => void
   onDelete: () => void
 }) {
-  const { items, addItem, setStatus, updateItem, deleteItem, scheduleToDaily } = useCollectionItems(collection.id)
+  const { items, addItem, setStatus, updateItem, deleteItem } = useCollectionItems(collection.id)
   const [editingName, setEditingName] = useState(false)
   const [editName, setEditName] = useState(collection.name)
   const [addOpen, setAddOpen] = useState(false)
@@ -190,7 +189,6 @@ function CollectionSection({
               onCycleStatus={() => setStatus(item.id, nextCollectionStatus(normalizeStatus(item)))}
               onEdit={content => updateItem(item.id, content)}
               onDelete={() => deleteItem(item.id)}
-              onSchedule={date => scheduleToDaily(item.content, date)}
             />
           ))}
         </AnimatePresence>
@@ -203,20 +201,17 @@ function CollectionSection({
 }
 
 function CollectionItemRow({
-  item, onCycleStatus, onEdit, onDelete, onSchedule,
+  item, onCycleStatus, onEdit, onDelete,
 }: {
   item: CollectionItem
   onCycleStatus: () => void
   onEdit: (content: string) => void
   onDelete: () => void
-  onSchedule: (date: string) => void
 }) {
   const status = normalizeStatus(item)
   const meta = STATUS_META[status]
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(item.content)
-  const [scheduleOpen, setScheduleOpen] = useState(false)
-  const tomorrow = format(new Date(Date.now() + 86400000), 'yyyy-MM-dd')
 
   const commit = () => {
     setEditing(false)
@@ -263,25 +258,23 @@ function CollectionItemRow({
           </span>
         )}
       </div>
-      {/* Daily와 동일한 액션 버튼: 📅 편성 / ✕ 삭제 (항상 보임) */}
-      <div className="flex items-center gap-1 shrink-0">
-        <EntryActionButton color="blue" title="날짜 정해 Daily로 편성" onClick={() => setScheduleOpen(true)}>
-          📅
-        </EntryActionButton>
-        <EntryActionButton color="red" title="삭제" ariaLabel="delete" onClick={onDelete}>
-          ✕
-        </EntryActionButton>
-      </div>
-
-      <DelayDialog
-        open={scheduleOpen}
-        onConfirm={onSchedule}
-        onClose={() => setScheduleOpen(false)}
-        title="SCHEDULE TO DAILY"
-        description="이 항목을 처리할 날짜를 선택하세요"
-        confirmLabel="Daily로 편성"
-        defaultDate={tomorrow}
-      />
+      {/* 추가한 시각 기록 + 삭제 */}
+      <span
+        className="shrink-0 text-[10px] font-mono text-zinc-500"
+        title={format(new Date(item.createdAt), 'yyyy-MM-dd HH:mm')}
+      >
+        {formatAddedAt(item.createdAt)}
+      </span>
+      <EntryActionButton color="red" title="삭제" ariaLabel="delete" onClick={onDelete}>
+        ✕
+      </EntryActionButton>
     </motion.div>
   )
+}
+
+// 추가 시각: 올해면 'M/d HH:mm', 다른 해면 'yy/M/d HH:mm'
+function formatAddedAt(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return format(d, d.getFullYear() === new Date().getFullYear() ? 'M/d HH:mm' : 'yy/M/d HH:mm')
 }

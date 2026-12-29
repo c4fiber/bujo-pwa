@@ -7,7 +7,6 @@ import { firestore } from '../lib/firebase'
 import { setDoc, updateDoc, deleteDoc, writeBatch } from '../lib/syncedFirestore'
 import { useAuthStore } from '../store/authStore'
 import type { Collection, CollectionItem, CollectionItemStatus } from '../types/journal'
-import { createDailyEntry } from '../utils/entryUtils'
 
 // 레거시 boolean(checked) 데이터를 status로 환산
 export function normalizeStatus(item: CollectionItem): CollectionItemStatus {
@@ -126,12 +125,5 @@ export function useCollectionItems(collectionId: string | null) {
     await deleteDoc(doc(firestore, `journals/${journalId}/collectionItems/${id}`))
   }
 
-  // 📅 선택한 날짜의 Daily Log에 task로 편성한다(목록 항목은 유지).
-  const scheduleToDaily = async (content: string, date: string) => {
-    if (!uid) return
-    const daily = createDailyEntry(content, 'task', date)
-    await setDoc(doc(firestore, `journals/${journalId}/dailyLogs/${daily.id}`), daily)
-  }
-
-  return { items, addItem, setStatus, updateItem, deleteItem, scheduleToDaily }
+  return { items, addItem, setStatus, updateItem, deleteItem }
 }
